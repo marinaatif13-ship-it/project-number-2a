@@ -311,7 +311,7 @@ nav {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 80px;
+    gap: 250px;
 }
 .container-product > div{
     width: 400px;
