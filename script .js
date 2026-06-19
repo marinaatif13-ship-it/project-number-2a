@@ -1,706 +1,823 @@
-// =============================================
-//  YAGABAGS - JAVASCRIPT COMPLETE
-//  مخصص لملف index.html بالكامل
-// =============================================
+// ========================================
+// YAGABAGS - Complete JavaScript
+// Shopping Bag & Shoes Store
+// ========================================
 
-document.addEventListener('DOMContentLoaded', function() {
-    'use strict';
+// ========== 1. SHOPPING CART SYSTEM ==========
 
-    console.log('🚀 YagaBags JavaScript started...');
+let cart = [];
+let cartCount = 0;
 
-    // =============================================
-    // 1. إدارة السلة (CART MANAGEMENT)
-    // =============================================
-    
-    let cartCount = 0;
-    let cartItems = [];
-    const cartBadge = document.getElementById('cart-count');
-    
-    // إنشاء عنصر الإشعارات (Toast) إذا لم يكن موجوداً
-    let toastElement = document.getElementById('toast');
-    if (!toastElement) {
-        toastElement = document.createElement('div');
-        toastElement.id = 'toast';
-        toastElement.style.cssText = `
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: #1e1e1e;
-            color: white;
-            padding: 14px 28px;
-            border-radius: 40px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-            z-index: 9999;
-            font-family: system-ui, sans-serif;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
-            font-size: 14px;
-            max-width: 90%;
-        `;
-        document.body.appendChild(toastElement);
+// Load cart from localStorage
+function loadCart() {
+    const savedCart = localStorage.getItem('yagabagsCart');
+    if (savedCart) {
+        cart = JSON.parse(savedCart);
+        cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
     }
+    updateCartCount();
+}
 
-    // دالة عرض الإشعارات
-    function showToast(message, duration = 2500) {
-        if (!toastElement) return;
-        toastElement.textContent = message;
-        toastElement.style.opacity = '1';
-        clearTimeout(toastElement._timeout);
-        toastElement._timeout = setTimeout(() => {
-            toastElement.style.opacity = '0';
-        }, duration);
+// Save cart to localStorage
+function saveCart() {
+    localStorage.setItem('yagabagsCart', JSON.stringify(cart));
+    cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    updateCartCount();
+}
+
+// Update cart count display
+function updateCartCount() {
+    const cartCountElement = document.getElementById('cart-count');
+    if (cartCountElement) {
+        cartCountElement.textContent = cartCount;
+        cartCountElement.style.display = cartCount > 0 ? 'inline-block' : 'none';
     }
-
-    // تحديث عداد السلة
-    function updateCartBadge() {
-        if (cartBadge) {
-            cartBadge.textContent = cartCount;
-            cartBadge.style.display = cartCount > 0 ? 'inline-block' : 'none';
+    
+    // Update bag icon count
+    const bagIcon = document.querySelector('.bag');
+    if (bagIcon) {
+        const existingBadge = bagIcon.querySelector('.badge-count');
+        if (existingBadge) {
+            existingBadge.textContent = cartCount;
+            existingBadge.style.display = cartCount > 0 ? 'inline' : 'none';
+        } else if (cartCount > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'badge-count';
+            badge.textContent = cartCount;
+            badge.style.cssText = `
+                position: absolute;
+                top: -8px;
+                right: -8px;
+                background: #e91e63;
+                color: white;
+                border-radius: 50%;
+                padding: 2px 6px;
+                font-size: 10px;
+                min-width: 18px;
+                text-align: center;
+            `;
+            bagIcon.style.position = 'relative';
+            bagIcon.appendChild(badge);
         }
     }
+}
 
-    // إضافة منتج إلى السلة
-    function addToCart(productName, price, quantity = 1) {
-        cartCount += quantity;
-        updateCartBadge();
-        
-        // حفظ في localStorage
-        try {
-            const cartData = {
-                count: cartCount,
-                items: cartItems,
-                timestamp: new Date().toISOString()
-            };
-            localStorage.setItem('yagabags_cart', JSON.stringify(cartData));
-        } catch (e) {
-            console.warn('Could not save cart:', e);
-        }
-        
-        showToast(`✅ ${productName} added to cart! (${cartCount} items)`);
-        console.log(`🛒 Cart: ${cartCount} items | Added: ${productName}`);
-    }
-
-    // تحميل السلة من localStorage
-    function loadCartFromStorage() {
-        try {
-            const saved = localStorage.getItem('yagabags_cart');
-            if (saved) {
-                const data = JSON.parse(saved);
-                cartCount = data.count || 0;
-                cartItems = data.items || [];
-                updateCartBadge();
-                console.log(`📦 Cart loaded from storage: ${cartCount} items`);
-                return true;
-            }
-        } catch (e) {
-            console.warn('Could not load cart:', e);
-        }
-        return false;
-    }
-
-    // =============================================
-    // 2. إدارة المفضلة (WISHLIST MANAGEMENT)
-    // =============================================
+// Add to cart
+function addToCart(productName, productImage, price, originalPrice = null) {
+    // Clean price (remove $ and convert to number)
+    const cleanPrice = parseFloat(price.toString().replace(/[^0-9.]/g, ''));
     
-    let wishlistItems = [];
+    const existingItem = cart.find(item => item.name === productName);
+    
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            id: Date.now(),
+            name: productName,
+            image: productImage,
+            price: cleanPrice,
+            originalPrice: originalPrice ? parseFloat(originalPrice.toString().replace(/[^0-9.]/g, '')) : null,
+            quantity: 1
+        });
+    }
+    
+    saveCart();
+    showNotification(`✅ "${productName}" added to cart!`, 'success');
+}
 
-    // تبديل حالة المفضلة
-    function toggleWishlist(productName, element) {
-        const heartIcon = element.querySelector('i') || element;
-        const isInWishlist = heartIcon.classList.contains('fas');
-        
-        if (isInWishlist) {
-            // إزالة من المفضلة
-            heartIcon.classList.remove('fas');
-            heartIcon.classList.add('far');
-            heartIcon.style.color = '';
-            // إزالة من القائمة
-            wishlistItems = wishlistItems.filter(item => item.name !== productName);
-            showToast(`💔 ${productName} removed from wishlist`);
+// Show cart details
+function showCartDetails() {
+    if (cart.length === 0) {
+        alert('🛒 Your shopping bag is currently empty.');
+        return;
+    }
+    
+    let cartMessage = '🛍️ YOUR SHOPPING BAG:\n\n';
+    let total = 0;
+    
+    cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        cartMessage += `${index + 1}. ${item.name}\n   Quantity: ${item.quantity} × $${item.price.toFixed(2)} = $${itemTotal.toFixed(2)}\n\n`;
+    });
+    
+    cartMessage += `━━━━━━━━━━━━━━━━━━━━\n💰 Total: $${total.toFixed(2)}\n━━━━━━━━━━━━━━━━━━━━\n\n`;
+    cartMessage += `✅ Click OK to proceed to checkout`;
+    
+    if (confirm(cartMessage + '\n\nDo you want to complete your purchase?')) {
+        checkout();
+    }
+}
+
+// ========== 2. REMOVE FROM CART ==========
+
+function removeFromCart(productName) {
+    const index = cart.findIndex(item => item.name === productName);
+    if (index !== -1) {
+        cart.splice(index, 1);
+        saveCart();
+        showNotification(`🗑️ "${productName}" removed from cart.`, 'info');
+    }
+}
+
+function updateQuantity(productName, newQuantity) {
+    const item = cart.find(item => item.name === productName);
+    if (item) {
+        if (newQuantity <= 0) {
+            removeFromCart(productName);
         } else {
-            // إضافة إلى المفضلة
-            heartIcon.classList.remove('far');
-            heartIcon.classList.add('fas');
-            heartIcon.style.color = '#e74c3c';
-            // إضافة إلى القائمة
-            if (!wishlistItems.some(item => item.name === productName)) {
-                wishlistItems.push({ 
-                    name: productName, 
-                    addedAt: new Date().toISOString() 
-                });
-            }
-            showToast(`❤️ ${productName} added to wishlist!`);
-        }
-        
-        // حفظ في localStorage
-        try {
-            localStorage.setItem('yagabags_wishlist', JSON.stringify({
-                items: wishlistItems,
-                timestamp: new Date().toISOString()
-            }));
-        } catch (e) {
-            console.warn('Could not save wishlist:', e);
+            item.quantity = newQuantity;
+            saveCart();
         }
     }
+}
 
-    // تحميل المفضلة من localStorage
-    function loadWishlistFromStorage() {
-        try {
-            const saved = localStorage.getItem('yagabags_wishlist');
-            if (saved) {
-                const data = JSON.parse(saved);
-                wishlistItems = data.items || [];
-                console.log(`❤️ Wishlist loaded: ${wishlistItems.length} items`);
-                return true;
-            }
-        } catch (e) {
-            console.warn('Could not load wishlist:', e);
-        }
-        return false;
+// ========== 3. CHECKOUT SYSTEM ==========
+
+function checkout() {
+    if (cart.length === 0) {
+        alert('Your shopping bag is empty.');
+        return;
     }
-
-    // تحديث واجهة المفضلة
-    function updateWishlistUI() {
-        document.querySelectorAll('.add-wishlist').forEach(el => {
-            const name = el.dataset.name || el.closest('[data-name]')?.dataset.name;
-            if (name && wishlistItems.some(item => item.name === name)) {
-                const icon = el.querySelector('i') || el;
-                icon.classList.remove('far');
-                icon.classList.add('fas');
-                icon.style.color = '#e74c3c';
-            }
-        });
-    }
-
-    // =============================================
-    // 3. بيانات المنتجات (من الملف الأصلي)
-    // =============================================
     
-    const products = {
-        trending: [
-            { name: 'сумка Bag', price: 99.99, oldPrice: 120.00, img: 'images/ranabag.jpg' },
-            { name: 'Renne Sholuder Bag', price: 99.99, oldPrice: 120.00, img: 'images/mmmmm.jpg' },
-            { name: 'Arua sholuder Bag', price: 99.99, oldPrice: 120.00, img: 'images/bbbb.jpg' },
-            { name: 'Special Sale 74%', price: 99.99, oldPrice: 120.00, img: 'images/ladias bag social media.webp' }
-        ],
-        mayLike: [
-            { name: 'Vintage Leather Satchel', price: 99.99, oldPrice: 120.00, img: 'images/brown bag.webp' },
-            { name: 'Monogram Floral Tote', price: 99.99, oldPrice: 120.00, img: 'images/flower bag.webp' },
-            { name: 'Minimalist Top-Handle Bag', price: 99.99, oldPrice: 120.00, img: 'images/bag.jpg' },
-            { name: 'Elegant Burgundy Handbag', price: 99.99, oldPrice: 120.00, img: 'images/red bag.webp' }
-        ]
-    };
-
-    // =============================================
-    // 4. عرض المنتجات في الصفحة
-    // =============================================
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     
-    function renderProducts() {
-        // عرض المنتجات الرائجة
-        const trendContainer = document.getElementById('trendingProducts');
-        if (trendContainer) {
-            // التحقق من وجود منتجات مسبقاً
-            const existingProducts = trendContainer.querySelectorAll('div');
-            if (existingProducts.length === 0) {
-                trendContainer.innerHTML = products.trending.map((product, index) => `
-                    <div data-product-name="${product.name}">
-                        <img src="${product.img}" alt="${product.name}" loading="lazy"
-                             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2214%22%3E📦 No Image%3C/text%3E%3C/svg%3E'">
-                        <div class="icon">
-                            <a href="#" class="add-cart" data-name="${product.name}" data-price="${product.price}">
-                                <i class="fas fa-cart-plus"></i>
-                            </a>
-                            <a href="#" class="add-wishlist" data-name="${product.name}">
-                                <i class="far fa-heart"></i>
-                            </a>
-                            <a href="#" class="quick-view" data-name="${product.name}">
-                                <i class="fas fa-search-plus"></i>
-                            </a>
-                        </div>
-                        <a href="#" class="product-link">${product.name}</a>
-                        <p>$${product.price.toFixed(2)} <span>$${product.oldPrice.toFixed(2)}</span></p>
-                    </div>
-                `).join('');
-                console.log('✅ Trending products rendered');
-            }
-        }
-
-        // عرض قسم "قد يعجبك"
-        const mayLikeContainer = document.getElementById('mayLikeProducts');
-        if (mayLikeContainer) {
-            const existingProducts = mayLikeContainer.querySelectorAll('.card');
-            if (existingProducts.length === 0) {
-                mayLikeContainer.innerHTML = products.mayLike.map((product) => `
-                    <div class="card" data-product-name="${product.name}">
-                        <div class="img-box">
-                            <img src="${product.img}" alt="${product.name}" loading="lazy"
-                                 onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2214%22%3E📦 No Image%3C/text%3E%3C/svg%3E'">
-                            <div class="icons">
-                                <i class="fas fa-cart-plus add-cart" data-name="${product.name}" data-price="${product.price}"></i>
-                                <i class="far fa-heart add-wishlist" data-name="${product.name}"></i>
-                                <i class="fas fa-search-plus quick-view" data-name="${product.name}"></i>
-                            </div>
-                        </div>
-                        <h3>${product.name}</h3>
-                        <p>$${product.price.toFixed(2)} <span>$${product.oldPrice.toFixed(2)}</span></p>
-                    </div>
-                `).join('');
-                console.log('✅ "May Like" products rendered');
-            }
-        }
-    }
-
-    // =============================================
-    // 5. ربط الأحداث (EVENT BINDING)
-    // =============================================
+    // Collect customer info
+    const customerName = prompt('📝 Enter your full name:', '');
+    if (!customerName) return;
     
-    function bindEvents() {
-        // === 5.1 إضافة إلى السلة ===
-        document.querySelectorAll('.add-cart').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const name = this.dataset.name || 
-                           this.closest('[data-name]')?.dataset.name || 
-                           'Product';
-                const price = parseFloat(this.dataset.price) || 99.99;
-                
-                // تأثير حركي للأيقونة
-                const icon = this.querySelector('i') || this;
-                icon.style.transform = 'scale(1.5)';
-                setTimeout(() => { 
-                    icon.style.transform = 'scale(1)'; 
-                }, 300);
-                
-                addToCart(name, price);
-            });
-        });
-
-        // === 5.2 المفضلة ===
-        document.querySelectorAll('.add-wishlist').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const name = this.dataset.name || 
-                           this.closest('[data-name]')?.dataset.name || 
-                           'Product';
-                
-                // تأثير حركي
-                const icon = this.querySelector('i') || this;
-                icon.style.transform = 'scale(1.3)';
-                setTimeout(() => { 
-                    icon.style.transform = 'scale(1)'; 
-                }, 300);
-                
-                toggleWishlist(name, this);
-            });
-        });
-
-        // === 5.3 Quick View ===
-        document.querySelectorAll('.quick-view').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                const name = this.dataset.name || 
-                           this.closest('[data-name]')?.dataset.name || 
-                           'Product';
-                showToast(`🔍 ${name} - Quick view coming soon!`);
-            });
-        });
-
-        // === 5.4 أزرار التنقل (اليسار واليمين) ===
-        const leftBtn = document.querySelector('.trend-area .left');
-        const rightBtn = document.querySelector('.trend-area .right');
-        
-        if (leftBtn) {
-            leftBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const container = document.querySelector('.product-trend');
-                if (container) {
-                    container.scrollBy({ left: -250, behavior: 'smooth' });
-                    showToast('⬅️ Scrolling...');
-                }
-            });
-        }
-        
-        if (rightBtn) {
-            rightBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const container = document.querySelector('.product-trend');
-                if (container) {
-                    container.scrollBy({ left: 250, behavior: 'smooth' });
-                    showToast('➡️ Scrolling...');
-                }
-            });
-        }
-
-        // === 5.5 زر Shop Now في الهيرو ===
-        const shopBtn = document.getElementById('shopNowBtn');
-        if (shopBtn) {
-            shopBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                showToast('🛍️ Welcome to YagaBags! Start shopping now.');
-            });
-        }
-
-        // === 5.6 زر الاشتراك في النشرة البريدية ===
-        const subscribeBtn = document.getElementById('subscribeBtn');
-        if (subscribeBtn) {
-            subscribeBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const emailInput = document.getElementById('emailInput');
-                if (emailInput) {
-                    const email = emailInput.value.trim();
-                    if (email && email.includes('@') && email.includes('.')) {
-                        showToast(`✅ Subscribed with ${email}! Welcome!`);
-                        emailInput.value = '';
-                        // حفظ الاشتراك في localStorage
-                        try {
-                            const subscribers = JSON.parse(localStorage.getItem('yagabags_subscribers') || '[]');
-                            if (!subscribers.includes(email)) {
-                                subscribers.push(email);
-                                localStorage.setItem('yagabags_subscribers', JSON.stringify(subscribers));
-                            }
-                        } catch (e) {}
-                    } else {
-                        showToast('⚠️ Please enter a valid email address');
-                    }
-                } else {
-                    showToast('📧 Please enter your email');
-                }
-            });
-        }
-
-        // === 5.7 أيقونة السلة ===
-        const bagIcon = document.querySelector('.bag');
-        if (bagIcon) {
-            bagIcon.addEventListener('click', function(e) {
-                e.preventDefault();
-                if (cartCount > 0) {
-                    showToast(`🛒 Cart has ${cartCount} items. Total: $${(cartCount * 99.99).toFixed(2)}`);
-                } else {
-                    showToast('🛒 Your cart is empty');
-                }
-            });
-        }
-
-        // === 5.8 أيقونة البحث ===
-        const searchIcon = document.querySelector('.right-area .fa-search')?.parentElement;
-        if (searchIcon) {
-            searchIcon.addEventListener('click', function(e) {
-                e.preventDefault();
-                showToast('🔍 Search feature coming soon!');
-            });
-        }
-
-        // === 5.9 أيقونة المستخدم ===
-        const userIcon = document.querySelector('.right-area .fa-user')?.parentElement;
-        if (userIcon) {
-            userIcon.addEventListener('click', function(e) {
-                e.preventDefault();
-                showToast('👤 Please login or register');
-            });
-        }
-
-        // === 5.10 روابط التصنيفات ===
-        document.querySelectorAll('.trending-type a').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                // إزالة التحديد من الكل
-                document.querySelectorAll('.trending-type a').forEach(l => {
-                    l.classList.remove('link-select');
-                });
-                // إضافة التحديد للعنصر الحالي
-                this.classList.add('link-select');
-                showToast(`🔍 Showing: ${this.textContent}`);
-            });
-        });
-
-        // === 5.11 روابط "Shop Now" في المنتجات ===
-        document.querySelectorAll('.product a, .herocontainer a, .section1 .product a').forEach(link => {
-            if (link.textContent.trim() === 'Shop Now' || link.textContent.trim() === 'SHOP NOW') {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    showToast('🛒 Browse our collection!');
-                });
-            }
-        });
-
-        // === 5.12 أزرار "Read More" ===
-        document.querySelectorAll('.more').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                showToast('📖 Reading more...');
-            });
-        });
-
-        // === 5.13 روابط الفوتر ===
-        document.querySelectorAll('.footer a, .div2 a, .div3 a').forEach(link => {
-            if (link.getAttribute('href') === '#') {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const text = this.textContent.trim() || 'link';
-                    showToast(`🔗 ${text}`);
-                });
-            }
-        });
-
-        // === 5.14 روابط الهيدر ===
-        document.querySelectorAll('.header-area .area-1 a, .header-area .area-2 .link-center').forEach(link => {
-            if (link.getAttribute('href') === '#') {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const text = this.textContent.trim() || 'page';
-                    showToast(`📄 ${text}`);
-                });
-            }
-        });
-
-        // === 5.15 أيقونات التواصل الاجتماعي ===
-        document.querySelectorAll('.i-1, .div1 .fab, .footer .fab').forEach(icon => {
-            const parent = icon.closest('a');
-            if (parent && parent.getAttribute('href') === '#') {
-                parent.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const social = this.querySelector('i')?.className || 'social';
-                    showToast(`🌐 Follow us on ${social}`);
-                });
-            }
-        });
-    }
-
-    // =============================================
-    // 6. دوال إضافية (UTILITIES)
-    // =============================================
+    const customerPhone = prompt('📱 Enter your phone number:', '');
+    if (!customerPhone) return;
     
-    // معالجة الصور المفقودة
-    function handleMissingImages() {
-        document.querySelectorAll('img').forEach(img => {
-            img.addEventListener('error', function() {
-                this.src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect width=%22200%22 height=%22200%22 fill=%22%23f0f0f0%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2216%22%3E📦 No Image%3C/text%3E%3C/svg%3E';
-            });
-        });
-    }
-
-    // إضافة تأثيرات حركية للعناصر عند التمرير
-    function addScrollAnimations() {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, { threshold: 0.1 });
-
-        document.querySelectorAll('.card, .product-trend > div, .latest-news > div, .delivery > div').forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(20px)';
-            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(el);
-        });
-    }
-
-    // تغيير لون الهيدر عند التمرير
-    function handleHeaderScroll() {
-        const header = document.querySelector('.header-area');
-        if (!header) return;
-        
-        let lastScroll = 0;
-        window.addEventListener('scroll', function() {
-            const currentScroll = window.pageYOffset;
-            if (currentScroll > 100) {
-                header.style.boxShadow = '0 2px 20px rgba(0,0,0,0.1)';
-                header.style.transition = 'box-shadow 0.3s ease';
-            } else {
-                header.style.boxShadow = 'none';
-            }
-            lastScroll = currentScroll;
-        });
-    }
-
-    // =============================================
-    // 7. دالة النسخ الاحتياطي للبيانات
-    // =============================================
+    const customerEmail = prompt('📧 Enter your email address:', '');
+    if (!customerEmail) return;
     
-    function backupData() {
-        // نسخ احتياطي للسلة والمفضلة كل 30 ثانية
-        setInterval(() => {
-            try {
-                const cartBackup = localStorage.getItem('yagabags_cart');
-                const wishlistBackup = localStorage.getItem('yagabags_wishlist');
-                if (cartBackup) {
-                    localStorage.setItem('yagabags_cart_backup', cartBackup);
-                }
-                if (wishlistBackup) {
-                    localStorage.setItem('yagabags_wishlist_backup', wishlistBackup);
-                }
-            } catch (e) {}
-        }, 30000);
-    }
-
-    // =============================================
-    // 8. التهيئة النهائية (INITIALIZATION)
-    // =============================================
+    const deliveryAddress = prompt('📍 Enter your delivery address:', '');
+    if (!deliveryAddress) return;
     
-    function init() {
-        console.log('📦 Initializing YagaBags...');
-        
-        // تحميل البيانات المحفوظة
-        loadCartFromStorage();
-        loadWishlistFromStorage();
-        
-        // عرض المنتجات
-        renderProducts();
-        
-        // ربط الأحداث
-        bindEvents();
-        
-        // تحديث واجهة المفضلة
-        updateWishlistUI();
-        
-        // معالجة الصور المفقودة
-        handleMissingImages();
-        
-        // إضافة تأثيرات حركية
-        addScrollAnimations();
-        
-        // معالجة تمرير الهيدر
-        handleHeaderScroll();
-        
-        // نسخ احتياطي
-        backupData();
-        
-        console.log(`✅ YagaBags initialized successfully!`);
-        console.log(`📊 Cart: ${cartCount} items`);
-        console.log(`❤️ Wishlist: ${wishlistItems.length} items`);
-        console.log('💡 Tip: Use window.YagaBags to access features');
-    }
-
-    // بدء التطبيق
-    init();
-
-    // =============================================
-    // 9. تصدير دوال للاستخدام الخارجي
-    // =============================================
-    
-    window.YagaBags = {
-        cart: {
-            add: addToCart,
-            count: () => cartCount,
-            items: () => cartItems,
-            clear: () => {
-                cartCount = 0;
-                cartItems = [];
-                updateCartBadge();
-                localStorage.removeItem('yagabags_cart');
-                showToast('🛒 Cart cleared');
-            }
+    // Create order
+    const order = {
+        id: 'ORD-' + Date.now(),
+        customer: {
+            name: customerName,
+            phone: customerPhone,
+            email: customerEmail,
+            address: deliveryAddress
         },
-        wishlist: {
-            toggle: toggleWishlist,
-            items: () => wishlistItems,
-            clear: () => {
-                wishlistItems = [];
-                localStorage.removeItem('yagabags_wishlist');
-                updateWishlistUI();
-                showToast('💔 Wishlist cleared');
-            }
-        },
-        showToast: showToast,
-        products: products,
-        version: '1.0.0'
+        items: [...cart],
+        total: total,
+        date: new Date().toLocaleString(),
+        status: 'confirmed'
     };
-
-    console.log('✅ All systems ready!');
-    console.log('🎯 YagaBags v1.0.0');
-
-    // =============================================
-    // 10. إضافة اختصارات لوحة المفاتيح (KEYBOARD SHORTCUTS)
-    // =============================================
     
-    document.addEventListener('keydown', function(e) {
-        // ESC - إغلاق أي شيء
-        if (e.key === 'Escape') {
-            showToast('👋 Goodbye!');
-        }
+    // Save order
+    let orders = JSON.parse(localStorage.getItem('yagabagsOrders') || '[]');
+    orders.push(order);
+    localStorage.setItem('yagabagsOrders', JSON.stringify(orders));
+    
+    // Clear cart
+    cart = [];
+    saveCart();
+    
+    // Send WhatsApp confirmation
+    sendWhatsAppConfirmation(order);
+    
+    alert(`✅ Order confirmed!\n\nOrder Number: ${order.id}\nTotal: $${total.toFixed(2)}\n\nA WhatsApp confirmation has been sent.`);
+    showNotification(`🎉 Thank you ${customerName}! Order confirmed.`, 'success');
+}
+
+// ========== 4. WHATSAPP CONFIRMATION ==========
+
+function sendWhatsAppConfirmation(order) {
+    const customerPhone = order.customer.phone;
+    
+    if (!customerPhone) {
+        showNotification('⚠️ No phone number provided.', 'error');
+        return;
+    }
+    
+    // Clean phone number
+    let cleanPhone = customerPhone.toString().replace(/\D/g, '');
+    if (cleanPhone.startsWith('0')) {
+        cleanPhone = cleanPhone.substring(1);
+    }
+    
+    // Build message
+    const orderItems = order.items.map(item => 
+        `• ${item.name} (${item.quantity} × $${item.price.toFixed(2)} = $${(item.price * item.quantity).toFixed(2)})`
+    ).join('\n');
+    
+    const message = `👜 *YAGABAGS* 👜
+    
+━━━━━━━━━━━━━━━━━━━━
+*✅ ORDER CONFIRMATION*
+━━━━━━━━━━━━━━━━━━━━
+
+👤 *Customer:* ${order.customer.name}
+📦 *Order #:* ${order.id}
+📅 *Date:* ${order.date}
+
+*🛒 Products:*
+${orderItems}
+
+━━━━━━━━━━━━━━━━━━━━
+💰 *Total:* $${order.total.toFixed(2)}
+━━━━━━━━━━━━━━━━━━━━
+
+📍 *Delivery:* ${order.customer.address}
+
+*Thank you for shopping at YagaBags!* 👠
+
+We will deliver your order soon.`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
+    
+    window.open(whatsappUrl, '_blank');
+}
+
+// ========== 5. FAVORITES / WISHLIST SYSTEM ==========
+
+let wishlist = [];
+
+function loadWishlist() {
+    const savedWishlist = localStorage.getItem('yagabagsWishlist');
+    if (savedWishlist) {
+        wishlist = JSON.parse(savedWishlist);
+    }
+    updateWishlistUI();
+}
+
+function saveWishlist() {
+    localStorage.setItem('yagabagsWishlist', JSON.stringify(wishlist));
+}
+
+function updateWishlistUI() {
+    const heartIcons = document.querySelectorAll('.icon .fa-heart, .icons .fa-heart');
+    heartIcons.forEach(heart => {
+        const productDiv = heart.closest('div')?.parentElement;
+        const productName = productDiv?.querySelector('a')?.textContent || 
+                           productDiv?.querySelector('h3')?.textContent;
         
-        // C - عرض السلة
-        if (e.key === 'c' || e.key === 'C') {
-            if (e.ctrlKey || e.metaKey) return;
-            e.preventDefault();
-            if (cartCount > 0) {
-                showToast(`🛒 Cart: ${cartCount} items`);
-            } else {
-                showToast('🛒 Cart is empty');
-            }
-        }
-        
-        // W - عرض المفضلة
-        if (e.key === 'w' || e.key === 'W') {
-            if (e.ctrlKey || e.metaKey) return;
-            e.preventDefault();
-            showToast(`❤️ Wishlist: ${wishlistItems.length} items`);
-        }
-        
-        // H - عرض المساعدة
-        if (e.key === 'h' || e.key === 'H') {
-            if (e.ctrlKey || e.metaKey) return;
-            e.preventDefault();
-            showToast('⌨️ Shortcuts: C=Cart, W=Wishlist, ESC=Close');
+        if (productName && wishlist.includes(productName)) {
+            heart.classList.add('liked');
+            heart.style.color = '#e91e63';
+        } else {
+            heart.classList.remove('liked');
+            heart.style.color = '';
         }
     });
-
-    console.log('⌨️ Keyboard shortcuts: C=Cart, W=Wishlist, ESC=Close, H=Help');
-
-});
-
-// =============================================
-// 11. Polyfill للمتصفحات القديمة
-// =============================================
-
-// Element.matches polyfill
-if (!Element.prototype.matches) {
-    Element.prototype.matches = Element.prototype.msMatchesSelector || 
-                              Element.prototype.webkitMatchesSelector;
 }
 
-// Element.closest polyfill
-if (!Element.prototype.closest) {
-    Element.prototype.closest = function(s) {
-        let el = this;
-        do {
-            if (el.matches(s)) return el;
-            el = el.parentElement || el.parentNode;
-        } while (el !== null && el.nodeType === 1);
-        return null;
-    };
+function toggleWishlist(productName) {
+    const index = wishlist.indexOf(productName);
+    if (index !== -1) {
+        wishlist.splice(index, 1);
+        showNotification('❤️ Removed from wishlist', 'info');
+    } else {
+        wishlist.push(productName);
+        showNotification('💖 Added to wishlist!', 'success');
+    }
+    saveWishlist();
+    updateWishlistUI();
 }
 
-// Array.prototype.find polyfill
-if (!Array.prototype.find) {
-    Array.prototype.find = function(predicate) {
-        if (this === null) {
-            throw new TypeError('Array.prototype.find called on null or undefined');
-        }
-        if (typeof predicate !== 'function') {
-            throw new TypeError('predicate must be a function');
-        }
-        const list = Object(this);
-        const length = list.length >>> 0;
-        const thisArg = arguments[1];
-        for (let i = 0; i < length; i++) {
-            const value = list[i];
-            if (predicate.call(thisArg, value, i, list)) {
-                return value;
+// ========== 6. ADD INTERACTIONS FOR BUTTONS ==========
+
+function setupProductInteractions() {
+    // Cart buttons
+    const cartButtons = document.querySelectorAll('.icon .fa-cart-plus, .icons .fa-cart-plus');
+    cartButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productDiv = this.closest('div')?.parentElement;
+            const productName = productDiv?.querySelector('a')?.textContent || 
+                               productDiv?.querySelector('h3')?.textContent || 
+                               'Product';
+            const productImage = productDiv?.querySelector('img')?.src || '';
+            const priceElement = productDiv?.querySelector('p');
+            let price = 99.99;
+            
+            if (priceElement) {
+                const priceText = priceElement.textContent;
+                const match = priceText.match(/\$([\d.]+)/);
+                if (match) price = parseFloat(match[1]);
+            }
+            
+            addToCart(productName, productImage, price);
+        });
+    });
+    
+    // Heart buttons (Wishlist)
+    const heartButtons = document.querySelectorAll('.icon .fa-heart, .icons .fa-heart');
+    heartButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productDiv = this.closest('div')?.parentElement;
+            const productName = productDiv?.querySelector('a')?.textContent || 
+                               productDiv?.querySelector('h3')?.textContent || 
+                               'Product';
+            
+            toggleWishlist(productName);
+            
+            // Visual feedback
+            if (this.classList.contains('liked')) {
+                this.classList.remove('liked');
+                this.style.color = '';
+            } else {
+                this.classList.add('liked');
+                this.style.color = '#e91e63';
+            }
+        });
+    });
+    
+    // Search buttons (Zoom)
+    const searchButtons = document.querySelectorAll('.icon .fa-search-plus, .icons .fa-search-plus');
+    searchButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productDiv = this.closest('div')?.parentElement;
+            const productName = productDiv?.querySelector('a')?.textContent || 
+                               productDiv?.querySelector('h3')?.textContent || 
+                               'Product';
+            
+            alert(`🔍 ${productName}\n\nView product details:\n\nMaterial: Premium Quality\nCollection: 2024\nAvailable: In Stock`);
+        });
+    });
+}
+
+// ========== 7. SHOP NOW BUTTONS ==========
+
+function setupShopButtons() {
+    const shopButtons = document.querySelectorAll('.herocontainer a, .product a, .section3 a');
+    shopButtons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector('.product-trend');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+}
+
+// ========== 8. SEARCH FUNCTIONALITY ==========
+
+function setupSearch() {
+    const searchIcon = document.querySelector('.right-area .fa-search');
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Search products...';
+    searchInput.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        padding: 12px 20px;
+        border: 2px solid #e91e63;
+        border-radius: 25px;
+        width: 300px;
+        font-size: 14px;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    `;
+    document.body.appendChild(searchInput);
+    
+    if (searchIcon) {
+        searchIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (searchInput.style.display === 'block') {
+                searchInput.style.display = 'none';
+            } else {
+                searchInput.style.display = 'block';
+                searchInput.focus();
+            }
+        });
+    }
+    
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const searchTerm = this.value.trim().toLowerCase();
+            if (searchTerm) {
+                alert(`🔍 Searching for: "${searchTerm}"\n\nTry: Bags, Heels, Dior, Gucci, Zara, Leather, Handbag`);
+                this.value = '';
+                this.style.display = 'none';
             }
         }
-        return undefined;
-    };
+    });
+    
+    // Close search on outside click
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchIcon?.contains(e.target)) {
+            searchInput.style.display = 'none';
+        }
+    });
 }
 
-console.log('✅ All polyfills loaded');
+// ========== 9. USER / LOGIN FUNCTIONALITY ==========
+
+function setupUser() {
+    const userIcon = document.querySelector('.right-area .fa-user');
+    if (userIcon) {
+        userIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const isLoggedIn = localStorage.getItem('yagabagsUser');
+            
+            if (isLoggedIn) {
+                const user = JSON.parse(isLoggedIn);
+                const choice = confirm(`👋 Welcome back, ${user.name}!\n\nClick OK to logout or Cancel to stay.`);
+                if (choice) {
+                    localStorage.removeItem('yagabagsUser');
+                    showNotification('👋 Logged out successfully.', 'info');
+                }
+            } else {
+                // Show login/register prompt
+                const name = prompt('👤 Enter your name to login:', '');
+                if (name && name.trim()) {
+                    const email = prompt('📧 Enter your email:', '');
+                    if (email && email.includes('@')) {
+                        const user = { name: name.trim(), email: email.trim(), loginDate: new Date().toLocaleString() };
+                        localStorage.setItem('yagabagsUser', JSON.stringify(user));
+                        showNotification(`✅ Welcome ${name}!`, 'success');
+                    } else {
+                        showNotification('❌ Invalid email address.', 'error');
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ========== 10. CART ICON ==========
+
+function setupCartIcon() {
+    const cartIcon = document.querySelector('.right-area .fa-shopping-cart');
+    if (cartIcon) {
+        cartIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            showCartDetails();
+        });
+    }
+}
+
+// ========== 11. READ MORE BUTTONS ==========
+
+function setupReadMore() {
+    const readMoreLinks = document.querySelectorAll('.more');
+    readMoreLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const parent = this.closest('div');
+            const title = parent?.querySelector('a')?.textContent || 'Product';
+            const description = parent?.querySelector('p')?.textContent || '';
+            
+            alert(`📖 ${title}\n\n${description}\n\nFor more details, contact us:\n📞 +20 123 456 7890\n📧 info@yagabags.com`);
+        });
+    });
+}
+
+// ========== 12. NEWSLETTER SUBSCRIPTION ==========
+
+function setupNewsletter() {
+    const subscribeBtn = document.querySelector('.subscribe');
+    const emailInput = document.querySelector('.send-email input');
+    
+    if (subscribeBtn && emailInput) {
+        subscribeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const email = emailInput.value.trim();
+            
+            if (!email) {
+                alert('✉️ Please enter your email address.');
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                alert('⚠️ Please enter a valid email address.');
+                return;
+            }
+            
+            let subscribers = JSON.parse(localStorage.getItem('yagabagsSubscribers') || '[]');
+            if (!subscribers.includes(email)) {
+                subscribers.push(email);
+                localStorage.setItem('yagabagsSubscribers', JSON.stringify(subscribers));
+                showNotification(`🎉 Subscribed successfully! 5% discount sent to ${email}`, 'success');
+                emailInput.value = '';
+            } else {
+                showNotification('This email is already subscribed!', 'info');
+            }
+        });
+    }
+}
+
+// ========== 13. ANIMATED STATISTICS ==========
+
+function animateStats() {
+    const statNumbers = document.querySelectorAll('.stat h3, .customer h2');
+    
+    if (statNumbers.length === 0) return;
+    
+    const animateNumber = (element, target) => {
+        if (isNaN(target)) return;
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target + '+';
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current) + '+';
+            }
+        }, 30);
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const stat = entry.target;
+                const text = stat.textContent;
+                const target = parseInt(text.replace('+', ''));
+                if (!isNaN(target) && !stat.dataset.animated) {
+                    stat.dataset.animated = 'true';
+                    animateNumber(stat, target);
+                }
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    statNumbers.forEach(stat => observer.observe(stat));
+}
+
+// ========== 14. NOTIFICATION SYSTEM ==========
+
+function showNotification(message, type = 'success') {
+    const oldNotification = document.querySelector('.custom-notification');
+    if (oldNotification) oldNotification.remove();
+    
+    const colors = {
+        success: '#2ecc71',
+        error: '#e74c3c',
+        info: '#3498db',
+        warning: '#f39c12'
+    };
+    
+    const notification = document.createElement('div');
+    notification.className = 'custom-notification';
+    notification.innerHTML = `
+        <div style="
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: ${colors[type] || colors.success};
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            z-index: 9999;
+            font-family: 'Segoe UI', sans-serif;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+            max-width: 380px;
+        ">
+            ${message}
+        </div>
+    `;
+    
+    if (!document.querySelector('#notification-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-styles';
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3500);
+}
+
+// ========== 15. SCROLL TO TOP BUTTON ==========
+
+function setupScrollToTop() {
+    const scrollBtn = document.createElement('button');
+    scrollBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    scrollBtn.style.cssText = `
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: #e91e63;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4);
+    `;
+    document.body.appendChild(scrollBtn);
+    
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 400) {
+            scrollBtn.style.opacity = '1';
+            scrollBtn.style.visibility = 'visible';
+        } else {
+            scrollBtn.style.opacity = '0';
+            scrollBtn.style.visibility = 'hidden';
+        }
+    });
+    
+    scrollBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+// ========== 16. DROPDOWN MENU ==========
+
+function setupDropdown() {
+    const mainMenu = document.querySelector('.main-menue');
+    const dropdown = document.querySelector('.drop-menue');
+    
+    if (mainMenu && dropdown) {
+        mainMenu.addEventListener('mouseenter', function() {
+            dropdown.style.display = 'flex';
+        });
+        
+        mainMenu.addEventListener('mouseleave', function() {
+            setTimeout(() => {
+                if (!dropdown.matches(':hover')) {
+                    dropdown.style.display = 'none';
+                }
+            }, 200);
+        });
+        
+        dropdown.addEventListener('mouseenter', function() {
+            this.style.display = 'flex';
+        });
+        
+        dropdown.addEventListener('mouseleave', function() {
+            this.style.display = 'none';
+        });
+    }
+}
+
+// ========== 17. PAGE LOAD ANIMATION ==========
+
+function setupPageLoad() {
+    const elements = document.querySelectorAll('.div, .card, .product-trend > div, .latest-news > div, .delivery > div');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    elements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'all 0.6s ease';
+        observer.observe(el);
+    });
+}
+
+// ========== 18. PRODUCT VIEWER (Quick View) ==========
+
+function setupQuickView() {
+    const productImages = document.querySelectorAll('.product-trend img, .card img, .latest-news img');
+    
+    productImages.forEach(img => {
+        img.addEventListener('dblclick', function() {
+            const parent = this.closest('div');
+            const name = parent?.querySelector('a, h3')?.textContent || 'Product';
+            const price = parent?.querySelector('p')?.textContent || '$99.99';
+            
+            alert(`🛍️ Quick View\n\nProduct: ${name}\nPrice: ${price}\n\n✅ In Stock\n⭐ Rated 4.5/5\n\nClick "Add to Cart" to purchase.`);
+        });
+    });
+}
+
+// ========== 19. CAROUSEL / SLIDER CONTROLS ==========
+
+function setupCarousel() {
+    const leftArrows = document.querySelectorAll('.left');
+    const rightArrows = document.querySelectorAll('.right');
+    const productTrend = document.querySelector('.product-trend');
+    
+    if (productTrend && leftArrows.length > 0 && rightArrows.length > 0) {
+        let scrollPosition = 0;
+        const cardWidth = 280; // Approximate width of each product card
+        
+        rightArrows.forEach(arrow => {
+            arrow.addEventListener('click', function(e) {
+                e.preventDefault();
+                const maxScroll = productTrend.scrollWidth - productTrend.clientWidth;
+                scrollPosition = Math.min(scrollPosition + cardWidth, maxScroll);
+                productTrend.scrollTo({ left: scrollPosition, behavior: 'smooth' });
+            });
+        });
+        
+        leftArrows.forEach(arrow => {
+            arrow.addEventListener('click', function(e) {
+                e.preventDefault();
+                scrollPosition = Math.max(scrollPosition - cardWidth, 0);
+                productTrend.scrollTo({ left: scrollPosition, behavior: 'smooth' });
+            });
+        });
+    }
+}
+
+// ========== 20. INITIALIZE ALL FUNCTIONS ==========
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadCart();
+    loadWishlist();
+    setupSearch();
+    setupUser();
+    setupCartIcon();
+    setupShopButtons();
+    setupProductInteractions();
+    setupReadMore();
+    setupNewsletter();
+    setupDropdown();
+    setupScrollToTop();
+    setupPageLoad();
+    setupQuickView();
+    setupCarousel();
+    animateStats();
+    
+    // Add style for cart-count
+    const style = document.createElement('style');
+    style.textContent = `
+        #cart-count {
+            display: none;
+            position: fixed;
+            top: 100px;
+            right: 45px;
+            background: #e91e63;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 12px;
+            min-width: 20px;
+            text-align: center;
+            z-index: 999;
+        }
+        
+        .product-trend {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 20px 0;
+            scroll-behavior: smooth;
+        }
+        
+        .product-trend::-webkit-scrollbar {
+            height: 5px;
+        }
+        
+        .product-trend::-webkit-scrollbar-thumb {
+            background: #e91e63;
+            border-radius: 10px;
+        }
+        
+        .product-trend > div {
+            min-width: 250px;
+            flex-shrink: 0;
+        }
+        
+        .liked {
+            color: #e91e63 !important;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('👜 YagaBags - All functions loaded successfully!');
+    console.log(`🛒 Cart items: ${cartCount}`);
+    console.log(`❤️ Wishlist items: ${wishlist.length}`);
+});
