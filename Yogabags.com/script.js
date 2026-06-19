@@ -821,3 +821,339 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log(`🛒 Cart items: ${cartCount}`);
     console.log(`❤️ Wishlist items: ${wishlist.length}`);
 });
+
+
+// ========================================
+// YAGABAGS - API INTEGRATION
+// ========================================
+
+// API Base URL
+const API_URL = 'http://localhost:5000/api';
+let authToken = localStorage.getItem('yagabagsToken');
+
+// ========== API HELPERS ==========
+
+// Get headers with authentication
+function getHeaders() {
+    const headers = {
+        'Content-Type': 'application/json'
+    };
+    if (authToken) {
+        headers['Authorization'] = `Bearer ${authToken}`;
+    }
+    return headers;
+}
+
+// ========== AUTH API ==========
+
+// Register user
+async function registerUser(name, email, password, phone) {
+    try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password, phone })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            authToken = data.token;
+            localStorage.setItem('yagabagsToken', authToken);
+            localStorage.setItem('yagabagsUser', JSON.stringify(data.user));
+            showNotification('✅ Registration successful!', 'success');
+        } else {
+            showNotification(data.message || 'Registration failed', 'error');
+        }
+        
+        return data;
+    } catch (error) {
+        console.error('Register error:', error);
+        showNotification('Server error. Please try again.', 'error');
+    }
+}
+
+// Login user
+async function loginUser(email, password) {
+    try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            authToken = data.token;
+            localStorage.setItem('yagabagsToken', authToken);
+            localStorage.setItem('yagabagsUser', JSON.stringify(data.user));
+            showNotification(`✅ Welcome back ${data.user.name}!`, 'success');
+        } else {
+            showNotification(data.message || 'Login failed', 'error');
+        }
+        
+        return data;
+    } catch (error) {
+        console.error('Login error:', error);
+        showNotification('Server error. Please try again.', 'error');
+    }
+}
+
+// Logout user
+function logoutUser() {
+    authToken = null;
+    localStorage.removeItem('yagabagsToken');
+    localStorage.removeItem('yagabagsUser');
+    showNotification('👋 Logged out successfully', 'info');
+}
+
+// Get current user
+async function getCurrentUser() {
+    try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Get user error:', error);
+        return null;
+    }
+}
+
+// ========== PRODUCTS API ==========
+
+// Get all products
+async function getProducts(params = {}) {
+    try {
+        const queryString = new URLSearchParams(params).toString();
+        const response = await fetch(`${API_URL}/products?${queryString}`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Get products error:', error);
+        return { success: false, products: [] };
+    }
+}
+
+// Get single product
+async function getProduct(id) {
+    try {
+        const response = await fetch(`${API_URL}/products/${id}`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Get product error:', error);
+        return { success: false };
+    }
+}
+
+// ========== CART API ==========
+
+// Get cart
+async function getCart() {
+    try {
+        const response = await fetch(`${API_URL}/cart`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Get cart error:', error);
+        return { success: false };
+    }
+}
+
+// Add to cart
+async function addToCartAPI(productId, quantity = 1, size = null, color = null) {
+    try {
+        const response = await fetch(`${API_URL}/cart/add`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ productId, quantity, size, color })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            showNotification('✅ Added to cart!', 'success');
+        }
+        return data;
+    } catch (error) {
+        console.error('Add to cart error:', error);
+        showNotification('Failed to add to cart', 'error');
+        return { success: false };
+    }
+}
+
+// Remove from cart
+async function removeFromCartAPI(productId) {
+    try {
+        const response = await fetch(`${API_URL}/cart/remove/${productId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Remove from cart error:', error);
+        return { success: false };
+    }
+}
+
+// Clear cart
+async function clearCart() {
+    try {
+        const response = await fetch(`${API_URL}/cart/clear`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Clear cart error:', error);
+        return { success: false };
+    }
+}
+
+// ========== ORDERS API ==========
+
+// Create order
+async function createOrder(shippingAddress, paymentMethod, notes = '') {
+    try {
+        const response = await fetch(`${API_URL}/orders`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ shippingAddress, paymentMethod, notes })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            showNotification('✅ Order placed successfully!', 'success');
+        }
+        return data;
+    } catch (error) {
+        console.error('Create order error:', error);
+        showNotification('Failed to place order', 'error');
+        return { success: false };
+    }
+}
+
+// Get user orders
+async function getUserOrders() {
+    try {
+        const response = await fetch(`${API_URL}/orders/my-orders`, {
+            method: 'GET',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Get orders error:', error);
+        return { success: false, orders: [] };
+    }
+}
+
+// Cancel order
+async function cancelOrder(orderId) {
+    try {
+        const response = await fetch(`${API_URL}/orders/${orderId}/cancel`, {
+            method: 'PUT',
+            headers: getHeaders()
+        });
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Cancel order error:', error);
+        return { success: false };
+    }
+}
+
+// ========== CHECKOUT FUNCTION (Modified) ==========
+
+// Override the original checkout function to use API
+async function checkoutAPI() {
+    if (cart.length === 0) {
+        alert('Your shopping bag is empty.');
+        return;
+    }
+    
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    
+    // Collect customer info
+    const customerName = prompt('📝 Enter your full name:', '');
+    if (!customerName) return;
+    
+    const customerPhone = prompt('📱 Enter your phone number:', '');
+    if (!customerPhone) return;
+    
+    const customerEmail = prompt('📧 Enter your email address:', '');
+    if (!customerEmail) return;
+    
+    const deliveryAddress = prompt('📍 Enter your delivery address:', '');
+    if (!deliveryAddress) return;
+    
+    // Choose payment method
+    const paymentOptions = ['Cash on Delivery', 'Credit Card', 'PayPal', 'Vodafone Cash'];
+    const paymentChoice = prompt(`💳 Select payment method:\n1. Cash on Delivery\n2. Credit Card\n3. PayPal\n4. Vodafone Cash\n\nEnter number (1-4):`, '1');
+    
+    const paymentMethods = ['cash_on_delivery', 'credit_card', 'paypal', 'vodafone_cash'];
+    const selectedPayment = paymentMethods[parseInt(paymentChoice) - 1] || 'cash_on_delivery';
+    
+    // Prepare shipping address
+    const shippingAddress = {
+        street: deliveryAddress,
+        city: 'Cairo',
+        country: 'Egypt',
+        zipCode: '12345',
+        phone: customerPhone
+    };
+    
+    // Create order via API
+    const result = await createOrder(shippingAddress, selectedPayment, '');
+    
+    if (result.success) {
+        // Clear local cart
+        cart = [];
+        saveCart();
+        
+        alert(`✅ Order confirmed!\n\nOrder Number: ${result.order.id}\nTotal: $${total.toFixed(2)}\n\nA confirmation has been sent.`);
+        showNotification(`🎉 Thank you ${customerName}! Order confirmed.`, 'success');
+        
+        // Send WhatsApp confirmation
+        const orderData = {
+            id: result.order.id,
+            customer: { name: customerName, phone: customerPhone },
+            items: cart,
+            total: total,
+            date: new Date().toLocaleString()
+        };
+        sendWhatsAppConfirmation(orderData);
+    }
+}
+
+// ========== INITIALIZE ==========
+
+// Check if user is logged in
+const savedUser = localStorage.getItem('yagabagsUser');
+if (savedUser) {
+    console.log('👤 Logged in as:', JSON.parse(savedUser).name);
+}
+
+console.log('👜 YagaBags API Integration Ready!');

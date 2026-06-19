@@ -924,4 +924,845 @@ nav {
 
 
 
+/* ========================================
+   YAGABAGS - RESPONSIVE MEDIA QUERIES
+   ======================================== */
 
+/* ----------------------------------------
+   LARGE DESKTOP (1200px - 1399px)
+   ---------------------------------------- */
+@media (max-width: 1399px) {
+    .container {
+        max-width: 1140px;
+    }
+    
+    .product-trend > div {
+        min-width: 220px;
+    }
+}
+
+/* ----------------------------------------
+   DESKTOP (992px - 1199px)
+   ---------------------------------------- */
+@media (max-width: 1199px) {
+    .container {
+        max-width: 960px;
+    }
+    
+    .herocontainer h1 {
+        font-size: 38px;
+    }
+    
+    .container-product {
+        gap: 20px;
+    }
+    
+    .product-trend > div {
+        min-width: 200px;
+    }
+    
+    .latest-news {
+        gap: 20px;
+    }
+    
+    .latest-news > div {
+        width: 32%;
+    }
+}
+
+/* ----------------------------------------
+   TABLET (768px - 991px)
+   ---------------------------------------- */
+@media (max-width: 991px) {
+    .container {
+        max-width: 720px;
+    }
+    
+    /* Header Area */
+    .area-1 {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 0;
+    }
+    
+    .area-1 div:first-child {
+        margin-bottom: 8px;
+    }
+    
+    .area-2 {
+        flex-direction: column;
+        align-items: center;
+        padding: 15px 0;
+    }
+    
+    .left-area {
+        margin-bottom: 10px;
+    }
+    
+    .logo-img {
+        height: 40px;
+    }
+    
+    .center-area nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .center-area nav ul li {
+        margin: 0 5px;
+    }
+    
+    .link-center {
+        font-size: 13px;
+        padding: 5px 8px;
+    }
+    
+    .right-area {
+        margin-top: 10px;
+    }
+    
+    .right-area a {
+        margin: 0 8px;
+        font-size: 16px;
+    }
+    
+    .area-3 p {
+        font-size: 12px;
+        padding: 8px;
+    }
+    
+    /* Hero Section */
+    .herobackground {
+        min-height: 400px;
+    }
+    
+    .herocontainer {
+        padding: 0 20px;
+    }
+    
+    .herocontainer h1 {
+        font-size: 32px;
+    }
+    
+    .herocontainer span {
+        font-size: 14px;
+    }
+    
+    .herocontainer p {
+        font-size: 14px;
+    }
+    
+    .herocontainer a {
+        padding: 10px 25px;
+        font-size: 14px;
+    }
+    
+    /* Section 1 - Product Cards */
+    .container-product {
+        flex-direction: column;
+        gap: 20px;
+        padding: 30px 20px;
+    }
+    
+    .div {
+        width: 100%;
+        height: 200px;
+    }
+    
+    .div img {
+        height: 200px;
+    }
+    
+    .product h2 {
+        font-size: 18px;
+    }
+    
+    /* Trending Section */
+    .trending {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .trending-type {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .trending-type a {
+        font-size: 12px;
+        padding: 5px 12px;
+    }
+    
+    .product-trend {
+        gap: 15px;
+        padding: 15px 0;
+    }
+    
+    .product-trend > div {
+        min-width: 180px;
+    }
+    
+    .product-trend > div img {
+        height: 200px;
+    }
+    
+    .left, .right {
+        display: none;
+    }
+    
+    /* Customer Testimonial */
+    .customer {
+        padding: 40px 20px;
+    }
+    
+    .customer h2 {
+        font-size: 28px;
+    }
+    
+    .customer p {
+        font-size: 14px;
+        max-width: 90%;
+    }
+    
+    .customer > div {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    
+    .customer > div img {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 10px;
+    }
+    
+    /* May Like Section */
+    .may-like {
+        padding: 40px 20px;
+    }
+    
+    .may-like h2 {
+        font-size: 28px;
+    }
+    
+    .products {
+        gap: 20px;
+    }
+    
+    .card {
+        width: 45%;
+    }
+    
+    .card .img-box img {
+        height: 220px;
+    }
+    
+    /* Latest News */
+    .latest-news {
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        padding: 0 20px;
+    }
+    
+    .latest-news > div {
+        width: 90%;
+        max-width: 450px;
+    }
+    
+    .latest-news > div img {
+        height: 200px;
+    }
+    
+    /* Delivery Section */
+    .delivery {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        padding: 30px 20px;
+    }
+    
+    .delivery > div {
+        width: 45%;
+        text-align: center;
+    }
+    
+    /* Footer */
+    .footer-site .div1 {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .footer-site .div1 .send-email {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .footer-site .div1 .send-email input {
+        width: 280px;
+        margin-bottom: 10px;
+    }
+    
+    .footer-site .div1 .send-email .subscribe {
+        margin-left: 0;
+    }
+    
+    .footer-site .div2 {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+    }
+    
+    .footer-site .div2 > div {
+        width: 40%;
+        text-align: center;
+    }
+    
+    .footer-site .div2 img {
+        display: none;
+    }
+}
+
+/* ----------------------------------------
+   MOBILE LARGE (576px - 767px)
+   ---------------------------------------- */
+@media (max-width: 767px) {
+    .container {
+        max-width: 100%;
+        padding: 0 15px;
+    }
+    
+    /* Header */
+    .area-1 div:first-child {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .area-1 div:first-child a {
+        font-size: 11px;
+    }
+    
+    .area-1 div:last-child {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+    }
+    
+    .area-1 div:last-child a {
+        font-size: 11px;
+    }
+    
+    .i-1 {
+        font-size: 14px;
+    }
+    
+    .center-area nav ul {
+        gap: 5px;
+    }
+    
+    .center-area nav ul li {
+        margin: 0 3px;
+    }
+    
+    .link-center {
+        font-size: 11px;
+        padding: 4px 6px;
+    }
+    
+    .right-area a {
+        margin: 0 5px;
+        font-size: 14px;
+    }
+    
+    .area-3 p {
+        font-size: 10px;
+        padding: 6px;
+    }
+    
+    /* Hero */
+    .herobackground {
+        min-height: 350px;
+    }
+    
+    .herocontainer h1 {
+        font-size: 24px;
+    }
+    
+    .herocontainer span {
+        font-size: 12px;
+    }
+    
+    .herocontainer p {
+        font-size: 12px;
+        max-width: 100%;
+    }
+    
+    .herocontainer a {
+        padding: 8px 20px;
+        font-size: 12px;
+    }
+    
+    /* Section 1 */
+    .div {
+        height: 180px;
+    }
+    
+    .div img {
+        height: 180px;
+    }
+    
+    .product h2 {
+        font-size: 16px;
+    }
+    
+    .product a {
+        font-size: 12px;
+        padding: 6px 15px;
+    }
+    
+    /* Trending */
+    .trending h2 {
+        font-size: 22px;
+    }
+    
+    .trending-type a {
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+    
+    .product-trend {
+        gap: 12px;
+        padding: 10px 0;
+    }
+    
+    .product-trend > div {
+        min-width: 150px;
+    }
+    
+    .product-trend > div img {
+        height: 160px;
+    }
+    
+    .product-trend > div a {
+        font-size: 12px;
+    }
+    
+    .product-trend > div p {
+        font-size: 13px;
+    }
+    
+    .icon a {
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+    
+    /* Customer */
+    .customer h2 {
+        font-size: 22px;
+    }
+    
+    .customer p {
+        font-size: 12px;
+    }
+    
+    .customer > div img {
+        width: 60px;
+        height: 60px;
+    }
+    
+    /* May Like */
+    .may-like h2 {
+        font-size: 22px;
+    }
+    
+    .products {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .card {
+        width: 90%;
+        max-width: 320px;
+    }
+    
+    .card .img-box img {
+        height: 200px;
+    }
+    
+    .card h3 {
+        font-size: 14px;
+    }
+    
+    .card p {
+        font-size: 14px;
+    }
+    
+    /* Latest News */
+    .latest-news > div {
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    .latest-news > div img {
+        height: 180px;
+    }
+    
+    .latest-news > div span {
+        font-size: 12px;
+    }
+    
+    .latest-news > div a {
+        font-size: 16px;
+    }
+    
+    .latest-news > div p {
+        font-size: 13px;
+    }
+    
+    .more {
+        font-size: 12px;
+    }
+    
+    /* Delivery */
+    .delivery > div {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .delivery > div i {
+        font-size: 28px;
+    }
+    
+    .delivery > div h3 {
+        font-size: 16px;
+    }
+    
+    .delivery > div p {
+        font-size: 12px;
+    }
+    
+    /* Footer */
+    .footer-site .div1 h2 {
+        font-size: 20px;
+    }
+    
+    .footer-site .div1 p {
+        font-size: 13px;
+    }
+    
+    .footer-site .div1 .send-email input {
+        width: 90%;
+        max-width: 280px;
+        height: 40px;
+        font-size: 14px;
+    }
+    
+    .footer-site .div1 .send-email .subscribe {
+        width: 120px;
+        height: 40px;
+        font-size: 14px;
+        line-height: 40px;
+    }
+    
+    .footer-site .div2 > div {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .footer-site .div2 h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    
+    .footer-site .div2 a {
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+    
+    .div3 p {
+        font-size: 11px;
+    }
+}
+
+/* ----------------------------------------
+   MOBILE SMALL (320px - 575px)
+   ---------------------------------------- */
+@media (max-width: 575px) {
+    /* Header */
+    .area-1 div:first-child a {
+        font-size: 9px;
+    }
+    
+    .area-1 div:last-child a {
+        font-size: 9px;
+    }
+    
+    .link-center {
+        font-size: 10px;
+        padding: 3px 5px;
+    }
+    
+    .logo-img {
+        height: 30px;
+    }
+    
+    .right-area a {
+        font-size: 12px;
+        margin: 0 4px;
+    }
+    
+    .area-3 p {
+        font-size: 9px;
+        padding: 5px;
+    }
+    
+    /* Hero */
+    .herobackground {
+        min-height: 280px;
+    }
+    
+    .herocontainer h1 {
+        font-size: 18px;
+    }
+    
+    .herocontainer span {
+        font-size: 10px;
+    }
+    
+    .herocontainer p {
+        font-size: 11px;
+    }
+    
+    .herocontainer a {
+        padding: 6px 15px;
+        font-size: 11px;
+    }
+    
+    /* Section 1 */
+    .div {
+        height: 150px;
+    }
+    
+    .div img {
+        height: 150px;
+    }
+    
+    .product h2 {
+        font-size: 14px;
+    }
+    
+    .product a {
+        font-size: 10px;
+        padding: 4px 12px;
+    }
+    
+    /* Trending */
+    .trending h2 {
+        font-size: 18px;
+    }
+    
+    .trending-type a {
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+    
+    .product-trend > div {
+        min-width: 130px;
+    }
+    
+    .product-trend > div img {
+        height: 130px;
+    }
+    
+    .product-trend > div a {
+        font-size: 10px;
+    }
+    
+    .product-trend > div p {
+        font-size: 11px;
+    }
+    
+    .icon a {
+        font-size: 10px;
+        padding: 4px 6px;
+    }
+    
+    /* Customer */
+    .customer h2 {
+        font-size: 18px;
+    }
+    
+    .customer p {
+        font-size: 11px;
+    }
+    
+    /* May Like */
+    .may-like h2 {
+        font-size: 18px;
+    }
+    
+    .card {
+        width: 95%;
+    }
+    
+    .card .img-box img {
+        height: 170px;
+    }
+    
+    .card h3 {
+        font-size: 12px;
+    }
+    
+    .card p {
+        font-size: 12px;
+    }
+    
+    /* Latest News */
+    .latest-news > div img {
+        height: 150px;
+    }
+    
+    .latest-news > div span {
+        font-size: 10px;
+    }
+    
+    .latest-news > div a {
+        font-size: 14px;
+    }
+    
+    .latest-news > div p {
+        font-size: 11px;
+    }
+    
+    .more {
+        font-size: 11px;
+    }
+    
+    /* Footer */
+    .footer-site .div1 h2 {
+        font-size: 16px;
+    }
+    
+    .footer-site .div1 p {
+        font-size: 11px;
+    }
+    
+    .footer-site .div1 .send-email input {
+        height: 35px;
+        font-size: 12px;
+    }
+    
+    .footer-site .div1 .send-email .subscribe {
+        width: 100px;
+        height: 35px;
+        font-size: 12px;
+        line-height: 35px;
+    }
+    
+    .footer-site .div2 h3 {
+        font-size: 14px;
+    }
+    
+    .footer-site .div2 a {
+        font-size: 11px;
+    }
+    
+    .div3 p {
+        font-size: 10px;
+    }
+    
+    /* Cart Count */
+    #cart-count {
+        top: 120px;
+        right: 35px;
+        font-size: 10px;
+        min-width: 16px;
+        padding: 1px 6px;
+    }
+}
+
+/* ----------------------------------------
+   EXTRA SMALL (320px and below)
+   ---------------------------------------- */
+@media (max-width: 320px) {
+    .herocontainer h1 {
+        font-size: 16px;
+    }
+    
+    .product-trend > div {
+        min-width: 110px;
+    }
+    
+    .product-trend > div img {
+        height: 110px;
+    }
+    
+    .card .img-box img {
+        height: 140px;
+    }
+}
+
+/* ----------------------------------------
+   LANDSCAPE MODE (Mobile Landscape)
+   ---------------------------------------- */
+@media (max-height: 500px) and (orientation: landscape) {
+    .herobackground {
+        min-height: 100vh;
+    }
+    
+    .herocontainer {
+        padding: 0 20px;
+    }
+    
+    .product-trend > div {
+        min-width: 150px;
+    }
+    
+    .product-trend > div img {
+        height: 140px;
+    }
+}
+
+/* ----------------------------------------
+   PRINT STYLES
+   ---------------------------------------- */
+@media print {
+    .header-area,
+    .herobackground,
+    .section1,
+    .section-two,
+    .setction3,
+    .may-like,
+    .section5,
+    .section6,
+    .footer {
+        display: none;
+    }
+}
+
+/* ----------------------------------------
+   DARK MODE SUPPORT (Optional)
+   ---------------------------------------- */
+@media (prefers-color-scheme: dark) {
+    /* يمكن تفعيل الوضع المظلم إذا أردت */
+}
+
+/* ----------------------------------------
+   REDUCED MOTION
+   ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
