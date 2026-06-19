@@ -1,7 +1,3 @@
-// =============================================
-//  BACKEND SKILLS - Python (Flask) Alternative
-//  Complete REST API with SQLAlchemy and JWT
-// =============================================
 
 # =============================================
 # 1. FLASK APP (app.py)
