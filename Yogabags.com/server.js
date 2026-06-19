@@ -12,7 +12,8 @@ const path = require('path');
 dotenv.config();
 
 // Import routes
-const authRoutes = require('./routes/auth');
+const authRoutes = require('./routes/routes/auth');
+
 const productRoutes = require('./routes/products');
 const orderRoutes = require('./routes/orders');
 const cartRoutes = require('./routes/cart');
