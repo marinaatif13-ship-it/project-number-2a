@@ -12,9 +12,10 @@ const path = require('path');
 dotenv.config();
 
 // Import routes
-const authRoutes = require('./routes/routes/auth');
+const authRoutes = require('./yagabags-backend/auth');
 
-const productRoutes = require('./routes/products');
+const productRoutes = require('./yagabags-backend/Product');
+
 const orderRoutes = require('./routes/orders');
 const cartRoutes = require('./routes/cart');
 
